@@ -710,5 +710,138 @@
 
     switchTab('dashboard');
   </script>
+  <style>
+  #mico-pin-overlay {
+    position: fixed;
+    inset: 0;
+    background: #14192d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999999;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #fff;
+    padding: 20px;
+  }
+  #mico-pin-box {
+    background: #1e2642;
+    padding: 32px 24px;
+    border-radius: 20px;
+    text-align: center;
+    width: 100%;
+    max-width: 320px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  }
+  #mico-pin-box img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    margin-bottom: 12px;
+  }
+  #mico-pin-box h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  #mico-pin-box p {
+    margin: 0 0 20px;
+    font-size: 13px;
+    color: #a0aec0;
+  }
+  #mico-pin-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    font-size: 24px;
+    letter-spacing: 8px;
+    text-align: center;
+    border: 2px solid #334168;
+    border-radius: 12px;
+    background: #14192d;
+    color: #fff;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  #mico-pin-input:focus {
+    border-color: #63b3ed;
+  }
+  #mico-pin-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: #3182ce;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  #mico-pin-btn:active {
+    opacity: 0.85;
+  }
+  #mico-pin-error {
+    color: #fc8181;
+    font-size: 13px;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+  .mico-remember {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #cbd5e0;
+    margin-top: 14px;
+  }
+</style>
+
+<div id="mico-pin-overlay">
+  <div id="mico-pin-box">
+    <img src="logo.png" alt="Miço Çocuk ve Oyun">
+    <h2>Miço Giriş</h2>
+    <p>Devam etmek için 6 haneli şifreyi girin</p>
+    <input type="password" id="mico-pin-input" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off">
+    <button id="mico-pin-btn" onclick="micoCheckPin()">Giriş Yap</button>
+    <div id="mico-pin-error"></div>
+    <label class="mico-remember">
+      <input type="checkbox" id="mico-remember-cb" checked> Bu cihazda beni hatırla
+    </label>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const DOG_PIN = "171620";
+    const overlay = document.getElementById("mico-pin-overlay");
+    const input = document.getElementById("mico-pin-input");
+    const error = document.getElementById("mico-pin-error");
+    const rememberCb = document.getElementById("mico-remember-cb");
+
+    if (localStorage.getItem("mico_auth") === "true") {
+      overlay.style.display = "none";
+    }
+
+    window.micoCheckPin = function() {
+      if (input.value === DOG_PIN) {
+        if (rememberCb.checked) {
+          localStorage.setItem("mico_auth", "true");
+        }
+        overlay.style.display = "none";
+      } else {
+        error.textContent = "Hatalı şifre, tekrar deneyin.";
+        input.value = "";
+        input.focus();
+      }
+    };
+
+    input.addEventListener("keyup", function(e) {
+      if (e.key === "Enter" || input.value.length === 6) {
+        window.micoCheckPin();
+      }
+    });
+  })();
+</script>
 </body>
 </html>
