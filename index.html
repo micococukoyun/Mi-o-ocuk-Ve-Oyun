@@ -711,7 +711,7 @@
     switchTab('dashboard');
   </script>
   <style>
-  #mico-pin-overlay {
+ #mico-pin-overlay {
     position: fixed;
     inset: 0;
     background: #14192d;
@@ -734,10 +734,10 @@
     box-shadow: 0 12px 32px rgba(0,0,0,0.4);
   }
   #mico-pin-box img {
-    width: 90px;
-    height: 90px;
+    width: 86px;
+    height: 86px;
     object-fit: contain;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   #mico-pin-box h2 {
     margin: 0 0 6px;
@@ -745,26 +745,32 @@
     font-weight: 600;
   }
   #mico-pin-box p {
-    margin: 0 0 20px;
+    margin: 0 0 18px;
     font-size: 13px;
     color: #a0aec0;
   }
-  #mico-pin-input {
+  .mico-input {
     width: 100%;
     box-sizing: border-box;
     padding: 12px;
-    font-size: 24px;
-    letter-spacing: 8px;
-    text-align: center;
     border: 2px solid #334168;
     border-radius: 12px;
     background: #14192d;
     color: #fff;
     outline: none;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+    text-align: center;
   }
-  #mico-pin-input:focus {
+  .mico-input:focus {
     border-color: #63b3ed;
+  }
+  #mico-nick-input {
+    font-size: 16px;
+    font-weight: 500;
+  }
+  #mico-pin-input {
+    font-size: 24px;
+    letter-spacing: 8px;
   }
   #mico-pin-btn {
     width: 100%;
@@ -776,6 +782,7 @@
     border: none;
     border-radius: 12px;
     cursor: pointer;
+    margin-top: 4px;
   }
   #mico-pin-btn:active {
     opacity: 0.85;
@@ -786,28 +793,56 @@
     margin-top: 10px;
     min-height: 18px;
   }
-  .mico-remember {
-    display: flex;
+  /* Üst Selamlama Çubuğu */
+  #mico-welcome-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    background: #26247B;
+    color: #fff;
+    display: none;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 13px;
-    color: #cbd5e0;
-    margin-top: 14px;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 99999;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  #mico-logout-btn {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  body.mico-logged-in {
+    padding-top: 44px !important;
   }
 </style>
 
+<!-- Üstte Çıkacak Selamlama Alanı -->
+<div id="mico-welcome-bar">
+  <span id="mico-welcome-text">Merhaba 👋</span>
+  <button id="mico-logout-btn" onclick="micoLockApp()">Kilitle</button>
+</div>
+
+<!-- Giriş Ekranı -->
 <div id="mico-pin-overlay">
   <div id="mico-pin-box">
     <img src="logo.png" alt="Miço Çocuk ve Oyun">
     <h2>Miço Giriş</h2>
-    <p>Devam etmek için 6 haneli şifreyi girin</p>
-    <input type="password" id="mico-pin-input" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off">
+    <p>Adınızı ve 6 haneli şifreyi girin</p>
+    <input type="text" id="mico-nick-input" class="mico-input" placeholder="Adınız / Nick (ör. İrem, Emre)" maxlength="20" autocomplete="off">
+    <input type="password" id="mico-pin-input" class="mico-input" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off">
     <button id="mico-pin-btn" onclick="micoCheckPin()">Giriş Yap</button>
     <div id="mico-pin-error"></div>
-    <label class="mico-remember">
-      <input type="checkbox" id="mico-remember-cb" checked> Bu cihazda beni hatırla
-    </label>
   </div>
 </div>
 
@@ -815,30 +850,59 @@
   (function() {
     const DOG_PIN = "171620";
     const overlay = document.getElementById("mico-pin-overlay");
-    const input = document.getElementById("mico-pin-input");
+    const nickInput = document.getElementById("mico-nick-input");
+    const pinInput = document.getElementById("mico-pin-input");
     const error = document.getElementById("mico-pin-error");
-    const rememberCb = document.getElementById("mico-remember-cb");
+    const welcomeBar = document.getElementById("mico-welcome-bar");
+    const welcomeText = document.getElementById("mico-welcome-text");
 
-    if (localStorage.getItem("mico_auth") === "true") {
-      overlay.style.display = "none";
+    // Eski "beni hatırla" kaydını temizle (her seferinde şifre sorması için)
+    localStorage.removeItem("mico_auth");
+
+    // Son girilen nick'i sadece kutuya kolaylık olsun diye yaz (şifre yine de zorunlu)
+    const savedNick = localStorage.getItem("mico_last_nick");
+    if (savedNick) {
+      nickInput.value = savedNick;
     }
 
     window.micoCheckPin = function() {
-      if (input.value === DOG_PIN) {
-        if (rememberCb.checked) {
-          localStorage.setItem("mico_auth", "true");
-        }
+      const nick = nickInput.value.trim();
+      if (!nick) {
+        error.textContent = "Lütfen adınızı / nick yazın.";
+        nickInput.focus();
+        return;
+      }
+      if (pinInput.value === DOG_PIN) {
+        localStorage.setItem("mico_last_nick", nick);
+        welcomeText.textContent = "Merhaba, " + nick + " 👋";
         overlay.style.display = "none";
+        welcomeBar.style.display = "flex";
+        document.body.classList.add("mico-logged-in");
+        error.textContent = "";
       } else {
         error.textContent = "Hatalı şifre, tekrar deneyin.";
-        input.value = "";
-        input.focus();
+        pinInput.value = "";
+        pinInput.focus();
       }
     };
 
-    input.addEventListener("keyup", function(e) {
-      if (e.key === "Enter" || input.value.length === 6) {
+    window.micoLockApp = function() {
+      pinInput.value = "";
+      welcomeBar.style.display = "none";
+      document.body.classList.remove("mico-logged-in");
+      overlay.style.display = "flex";
+      pinInput.focus();
+    };
+
+    pinInput.addEventListener("keyup", function(e) {
+      if (e.key === "Enter" || (pinInput.value.length === 6 && nickInput.value.trim() !== "")) {
         window.micoCheckPin();
+      }
+    });
+
+    nickInput.addEventListener("keyup", function(e) {
+      if (e.key === "Enter") {
+        pinInput.focus();
       }
     });
   })();
