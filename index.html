@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Miço Çocuk ve Oyun — Ödeme Takip</title>
+  <meta name="theme-color" content="#26247B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Miço Takip" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            micoIndigo: '#26247B',
+            micoCream: '#FFFBF5',
+            micoPeach: '#FFE5D4',
+            micoGreen: '#DCFCE7',
+            micoBlue: '#DBEAFE',
+            micoPink: '#FCE7F3',
+            micoYellow: '#FEF9C3',
+          },
+          fontFamily: {
+            display: ['Nunito', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #FFFBF5; color: #26247B; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    h1, h2, h3, .font-display { font-family: 'Nunito', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+  <!-- Mobil Üst Başlık -->
+  <header class="md:hidden flex items-center justify-between px-4 py-3 bg-[#FFFBF5] border-b border-orange-100 sticky top-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <img src="logo.png" alt="Miço" class="h-10 w-auto object-contain mix-blend-multiply" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="hidden items-center gap-1.5 font-display font-black text-xl text-micoIndigo">
+        <span class="inline-block w-3 h-3 rounded-full bg-orange-300"></span> MİÇO
+      </div>
+      <div>
+        <div class="font-display font-extrabold text-micoIndigo text-base leading-tight">Miço Takip</div>
+        <div class="text-[11px] text-indigo-900/60 leading-tight">Çocuk ve Oyun Evi</div>
+      </div>
+    </div>
+    <button onclick="openAddModal()" class="bg-micoIndigo text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-sm active:scale-95 transition">
+      + Yeni Ekle
+    </button>
+  </header>
+
+  <!-- Masaüstü Sol Menü -->
+  <aside class="hidden md:flex flex-col w-64 bg-white border-r border-orange-100 p-5 shrink-0 sticky top-0 h-screen">
+    <div class="flex flex-col items-center text-center mb-6">
+      <img src="logo.png" alt="Miço Çocuk ve Oyun" class="w-28 h-28 object-contain mix-blend-multiply mb-2" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div class="hidden w-20 h-20 rounded-full items-center justify-center font-display font-black text-2xl text-micoIndigo border-2 border-micoIndigo mb-2">MİÇO</div>
+      <div class="font-display font-black text-micoIndigo text-lg">Miço Çocuk ve Oyun</div>
+      <div class="text-xs text-indigo-900/60">Ödeme Takip & Hatırlatma</div>
+    </div>
+
+    <nav class="space-y-1.5 flex-1">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-bold transition">
+        <span>📊</span> Özet Paneli
+      </button>
+      <button onclick="switchTab('customers')" id="nav-customers" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-bold transition">
+        <span>👨‍👩‍👧</span> Müşteriler & Gruplar
+      </button>
+      <button onclick="switchTab('calendar')" id="nav-calendar" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-bold transition">
+        <span>📅</span> Ödeme Takvimi
+      </button>
+      <button onclick="switchTab('membership')" id="nav-membership" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-bold transition">
+        <span>✨</span> İçerikler & Üyelik
+      </button>
+    </nav>
+
+    <div class="pt-4 border-t border-orange-100 space-y-2">
+      <button onclick="openTemplateModal()" class="w-full py-2.5 px-4 rounded-2xl bg-micoYellow/70 text-micoIndigo text-xs font-bold hover:bg-micoYellow transition">
+        💬 WhatsApp Şablonu
+      </button>
+      <button onclick="openAddModal()" class="w-full py-2.5 px-4 rounded-2xl bg-micoIndigo text-white text-xs font-bold hover:opacity-95 transition">
+        + Yeni Kayıt Ekle
+      </button>
+    </div>
+  </aside>
+
+  <!-- Ana İçerik -->
+  <main class="flex-1 p-4 md:p-8 pb-24 md:pb-8 max-w-6xl mx-auto w-full">
+
+    <!-- Özet Paneli -->
+    <section id="tab-dashboard" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-black text-micoIndigo">Merhaba İrem 👋</h1>
+          <p class="text-sm text-indigo-900/70">G.A.G. (Güvenli Ayrılma Grubu) ve ödeme hatırlatma özetin burada.</p>
+        </div>
+        <button onclick="openTemplateModal()" class="md:hidden self-start py-2 px-3.5 rounded-full bg-micoYellow text-micoIndigo text-xs font-bold">
+          💬 WhatsApp Şablonu
+        </button>
+      </div>
+
+      <div id="kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4"></div>
+
+      <div class="bg-white rounded-3xl p-5 border border-orange-100 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display font-extrabold text-lg text-micoIndigo">🔔 Öncelikli Hatırlatmalar</h2>
+          <button onclick="switchTab('customers')" class="text-xs font-bold text-micoIndigo underline">Tümünü Gör</button>
+        </div>
+        <div id="urgent-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- Müşteriler -->
+    <section id="tab-customers" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-black text-micoIndigo">Müşteriler & Gruplar</h1>
+          <p class="text-sm text-indigo-900/70">Toplam <span id="customer-count">0</span> kayıt listeleniyor.</p>
+        </div>
+        <input id="search-input" type="text" placeholder="Çocuk veya veli adı ara..." oninput="renderAll()"
+          class="w-full sm:w-72 px-4 py-2.5 rounded-2xl bg-white border border-orange-200 text-sm focus:outline-none focus:ring-2 focus:ring-micoIndigo/20" />
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="group-filters">
+          <button onclick="setGroupFilter('all')" data-group="all" class="group-btn px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition"></button>
+          <button onclick="setGroupFilter('G.A.G. 3 Gün')" data-group="G.A.G. 3 Gün" class="group-btn px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition">G.A.G. 3 Gün (Pzt–Çrş–Cum)</button>
+          <button onclick="setGroupFilter('G.A.G. 2 Gün')" data-group="G.A.G. 2 Gün" class="group-btn px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition">G.A.G. 2 Gün (Sal–Prş)</button>
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="status-filters">
+          <button onclick="setStatusFilter('all')" data-status="all" class="status-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition">Tümü</button>
+          <button onclick="setStatusFilter('overdue')" data-status="overdue" class="status-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition">Gecikti</button>
+          <button onclick="setStatusFilter('today')" data-status="today" class="status-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition">Bugün</button>
+          <button onclick="setStatusFilter('pending')" data-status="pending" class="status-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition">Bekliyor</button>
+          <button onclick="setStatusFilter('paid')" data-status="paid" class="status-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition">Ödendi</button>
+        </div>
+      </div>
+
+      <div id="customer-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- Takvim -->
+    <section id="tab-calendar" class="hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-black text-micoIndigo">Ödeme Takvimi</h1>
+          <p class="text-sm text-indigo-900/70">Günlere tıklayarak o günün ödemelerini görebilirsin.</p>
+        </div>
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-orange-100">
+          <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-full hover:bg-orange-50 font-bold">‹</button>
+          <span id="calendar-month-label" class="font-display font-bold text-sm min-w-[110px] text-center"></span>
+          <button onclick="changeMonth(1)" class="w-8 h-8 rounded-full hover:bg-orange-50 font-bold">›</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 md:p-6 border border-orange-100 shadow-sm">
+        <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold text-indigo-900/50 mb-2">
+          <div>Pzt</div><div>Sal</div><div>Çrş</div><div>Prş</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+        </div>
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 border border-orange-100 shadow-sm">
+        <h2 id="selected-day-title" class="font-display font-extrabold text-base text-micoIndigo mb-3">Seçili Gün Ödemeleri</h2>
+        <div id="selected-day-list" class="space-y-2.5 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- İçerikler & Üyelik -->
+    <section id="tab-membership" class="hidden space-y-5">
+      <div>
+        <h1 class="text-2xl font-black text-micoIndigo">İçerikler & Üyelikler</h1>
+        <p class="text-sm text-indigo-900/70">İleride velilere özel satılacak dijital paketler ve etkinlik içerikleri taslağı.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-micoPeach/50 rounded-3xl p-5 border border-orange-100">
+          <div class="text-2xl mb-2">📄</div>
+          <h3 class="font-display font-extrabold text-lg text-micoIndigo">Evde Oyun PDF Paketleri</h3>
+          <p class="text-xs text-indigo-900/70 mt-1">Yaş gruplarına göre haftalık etkinlik ve duyusal oyun rehberleri.</p>
+          <span class="inline-block mt-3 text-[11px] font-bold bg-white/80 px-3 py-1 rounded-full">Yakında</span>
+        </div>
+        <div class="bg-micoBlue/50 rounded-3xl p-5 border border-blue-100">
+          <div class="text-2xl mb-2">🎥</div>
+          <h3 class="font-display font-extrabold text-lg text-micoIndigo">Video Atölyeler</h3>
+          <p class="text-xs text-indigo-900/70 mt-1">Veliler için güvenli ayrılma, sınır koyma ve oyun terapisi videoları.</p>
+          <span class="inline-block mt-3 text-[11px] font-bold bg-white/80 px-3 py-1 rounded-full">Yakında</span>
+        </div>
+        <div class="bg-micoGreen/50 rounded-3xl p-5 border border-green-100">
+          <div class="text-2xl mb-2">🌱</div>
+          <h3 class="font-display font-extrabold text-lg text-micoIndigo">Aylık Gelişim Üyeliği</h3>
+          <p class="text-xs text-indigo-900/70 mt-1">Online kartlı abonelikle aktif velilere özel içerik kütüphanesi.</p>
+          <span class="inline-block mt-3 text-[11px] font-bold bg-white/80 px-3 py-1 rounded-full">Yakında</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobil Alt Navigasyon -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-orange-100 flex justify-around py-2 z-30">
+    <button onclick="switchTab('dashboard')" id="mnav-dashboard" class="flex flex-col items-center text-[11px] font-bold px-3 py-1 rounded-xl">
+      <span class="text-lg">📊</span> Özet
+    </button>
+    <button onclick="switchTab('customers')" id="mnav-customers" class="flex flex-col items-center text-[11px] font-bold px-3 py-1 rounded-xl">
+      <span class="text-lg">👨‍👩‍👧</span> Liste
+    </button>
+    <button onclick="switchTab('calendar')" id="mnav-calendar" class="flex flex-col items-center text-[11px] font-bold px-3 py-1 rounded-xl">
+      <span class="text-lg">📅</span> Takvim
+    </button>
+    <button onclick="switchTab('membership')" id="mnav-membership" class="flex flex-col items-center text-[11px] font-bold px-3 py-1 rounded-xl">
+      <span class="text-lg">✨</span> İçerik
+    </button>
+  </nav>
+
+  <!-- Kayıt Ekle/Düzenle Modal -->
+  <div id="customer-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="font-display font-black text-xl text-micoIndigo">Yeni Kayıt</h3>
+        <button onclick="closeModal('customer-modal')" class="w-8 h-8 rounded-full bg-orange-50 font-bold text-micoIndigo">✕</button>
+      </div>
+      <input type="hidden" id="edit-id" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold mb-1">Çocuk Adı Soyadı *</label>
+          <input id="f-child" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200" placeholder="Örn: Ela Köymen" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Veli Adı *</label>
+          <input id="f-parent" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200" placeholder="Örn: Derya - Zeki" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Telefon Numarası (WhatsApp için)</label>
+          <input id="f-phone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200" placeholder="05XX XXX XX XX" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Aylık / Paket (TL) *</label>
+            <input id="f-amount" type="number" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200" placeholder="19100" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Vade Tarihi *</label>
+            <input id="f-due" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Grup / Paket</label>
+            <select id="f-group" class="w-full px-3 py-2.5 rounded-xl border border-orange-200 bg-white">
+              <option value="G.A.G. 3 Gün">G.A.G. 3 Gün</option>
+              <option value="G.A.G. 2 Gün">G.A.G. 2 Gün</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Ödeme Yöntemi</label>
+            <select id="f-method" class="w-full px-3 py-2.5 rounded-xl border border-orange-200 bg-white">
+              <option value="Belirtilmedi">Belirtilmedi</option>
+              <option value="Enpara">Enpara</option>
+              <option value="Elden">Elden</option>
+              <option value="Havale">Havale / EFT</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Günler & Saat</label>
+          <input id="f-schedule" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200" placeholder="Pzt-Çrş-Cum (09:00-12:00)" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Durum</label>
+          <select id="f-status" class="w-full px-3 py-2.5 rounded-xl border border-orange-200 bg-white">
+            <option value="pending">Bekliyor</option>
+            <option value="paid">Ödendi</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Not</label>
+          <textarea id="f-notes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-orange-200" placeholder="Özel ödeme veya devam notu..."></textarea>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 pt-2">
+        <button id="delete-btn" onclick="deleteCustomer()" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Sil</button>
+        <button onclick="saveCustomer()" class="flex-1 py-2.5 rounded-xl bg-micoIndigo text-white text-sm font-bold">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Şablon Modal -->
+  <div id="template-modal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-black text-xl text-micoIndigo">WhatsApp Mesaj Şablonu</h3>
+        <button onclick="closeModal('template-modal')" class="w-8 h-8 rounded-full bg-orange-50 font-bold text-micoIndigo">✕</button>
+      </div>
+      <p class="text-xs text-indigo-900/70">Kullanabileceğin etiketler: <b>{Veli Adı}</b>, <b>{Çocuk Adı}</b>, <b>{Tutar}</b>, <b>{Tarih}</b></p>
+      <textarea id="wa-template-input" rows="4" oninput="updateTemplatePreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-200 text-sm"></textarea>
+      <div class="bg-micoGreen/40 rounded-2xl p-3.5 text-xs text-indigo-950">
+        <div class="font-bold mb-1">Canlı Önizleme:</div>
+        <div id="wa-template-preview"></div>
+      </div>
+      <button onclick="saveTemplate()" class="w-full py-2.5 rounded-xl bg-micoIndigo text-white text-sm font-bold">Şablonu Kaydet</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mico_customers_v1';
+    const TEMPLATE_KEY = 'mico_wa_template_v1';
+    const DEFAULT_TEMPLATE = "Merhaba {Veli Adı} 😊 {Çocuk Adı}'nın Miço ve Çocuk Oyun Evi aylık ödeme tarihi ({Tarih}) gelmiştir. Tutar: {Tutar}. Teşekkür eder, sevgiler dileriz!";
+
+    const GAG_SEED = [
+      { id: 'c1', childName: 'Ela Köymen', parentName: 'Derya - Zeki', phone: '', amount: 19100, group: 'G.A.G. 3 Gün', schedule: 'Pzt-Çrş-Cum (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'pending', dueDate: '2026-12-29', notes: '' },
+      { id: 'c2', childName: 'Toprak Ata', parentName: 'Sinem', phone: '', amount: 19100, group: 'G.A.G. 3 Gün', schedule: 'Pzt-Çrş-Cum (09:00-12:00)', paymentMethod: 'Enpara', status: 'paid', dueDate: '2027-01-15', notes: 'Kasım 19.000₺, Aralık 19.100₺ ödendi' },
+      { id: 'c3', childName: 'Kerem İstanbullu', parentName: 'Kübra - Burak', phone: '', amount: 19100, group: 'G.A.G. 3 Gün', schedule: 'Pzt-Çrş-Cum (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'pending', dueDate: '2026-12-30', notes: '' },
+      { id: 'c4', childName: 'Asil Alkan', parentName: 'Sevgi - Fayih', phone: '', amount: 19100, group: 'G.A.G. 3 Gün', schedule: 'Pzt-Çrş-Cum (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'paid', dueDate: '2027-01-15', notes: 'Ekimde 2 günlük (12.800₺) ödedi, Kasımda 3 güne geçti' },
+      { id: 'c5', childName: 'Duru', parentName: 'Çisem', phone: '', amount: 19100, group: 'G.A.G. 3 Gün', schedule: 'Pzt-Çrş-Cum (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'pending', dueDate: '2026-12-30', notes: '' },
+      { id: 'c6', childName: 'Duru', parentName: 'Aslıhan', phone: '', amount: 19100, group: 'G.A.G. 3 Gün', schedule: 'Pzt-Çrş-Cum (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'paid', dueDate: '2027-01-19', notes: '12.800₺ -> 15.000₺ -> 19.100₺ olarak kademeli arttı' },
+      { id: 'c7', childName: 'İpek Özkaya', parentName: 'Buğçe - Caner', phone: '', amount: 19100, group: 'G.A.G. 3 Gün', schedule: 'Pzt-Çrş-Cum (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'paid', dueDate: '2027-01-07', notes: 'Kasımda 19.200₺ (100₺ fazla) ödendi' },
+      { id: 'c8', childName: 'Bahar', parentName: 'Şevkiye', phone: '', amount: 19100, group: 'G.A.G. 3 Gün', schedule: 'Pzt-Çrş-Cum (09:00-12:00)', paymentMethod: 'Enpara', status: 'paid', dueDate: '2027-01-20', notes: '20.11.2026da başladı, her ayın 20si' },
+      { id: 'c9', childName: 'Ahlas', parentName: 'Derya', phone: '', amount: 12800, group: 'G.A.G. 2 Gün', schedule: 'Sal-Prş (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'pending', dueDate: '2026-12-29', notes: '' },
+      { id: 'c10', childName: 'Aras', parentName: 'Yasemin - Musa', phone: '', amount: 12800, group: 'G.A.G. 2 Gün', schedule: 'Sal-Prş (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'paid', dueDate: '2027-01-01', notes: '' },
+      { id: 'c11', childName: 'Tomris', parentName: 'Hasene - Burakhan', phone: '', amount: 6550, group: 'G.A.G. 2 Gün', schedule: 'Sal-Prş (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'pending', dueDate: '2026-12-30', notes: 'Aralıkta 6.550₺ () kısmi/bekleyen ödeme not edildi' },
+      { id: 'c12', childName: 'Özgür Ata', parentName: 'Hilal - Buğra', phone: '', amount: 12800, group: 'G.A.G. 2 Gün', schedule: 'Sal-Prş (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'paid', dueDate: '2027-01-15', notes: '' },
+      { id: 'c13', childName: 'Çağan Özbozkurt', parentName: 'Özge', phone: '', amount: 12800, group: 'G.A.G. 2 Gün', schedule: 'Sal-Prş (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'pending', dueDate: '2027-01-17', notes: 'Aralık/Ocak () boş, ödeme onayı kontrol edilecek' },
+      { id: 'c14', childName: 'Berkehan Ulusoy', parentName: 'Özlem', phone: '', amount: 12800, group: 'G.A.G. 2 Gün', schedule: 'Sal-Prş (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'paid', dueDate: '2027-01-08', notes: '' },
+      { id: 'c15', childName: 'Mert Atıcı', parentName: 'Asel', phone: '', amount: 12800, group: 'G.A.G. 2 Gün', schedule: 'Sal-Prş (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'paid', dueDate: '2027-01-21', notes: '22.12.2026da başladı' },
+      { id: 'c16', childName: 'Uraz', parentName: 'Gülten', phone: '', amount: 9600, group: 'G.A.G. 2 Gün', schedule: 'Sal-Prş (09:00-12:00)', paymentMethod: 'Belirtilmedi', status: 'paid', dueDate: '2027-01-12', notes: 'Aralık 3 haftalık 9.600₺ ödendi; Ocak 12-14-19-21' }
+    ];
+
+    let customers = JSON.parse(localStorage.getItem(STORAGE_KEY)) || GAG_SEED;
+    let waTemplate = localStorage.getItem(TEMPLATE_KEY) || DEFAULT_TEMPLATE;
+    let activeTab = 'dashboard';
+    let groupFilter = 'all';
+    let statusFilter = 'all';
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedDateStr = toISODate(new Date());
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+    }
+
+    function toISODate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDateTR(str) {
+      if (!str) return '-';
+      const [y, m, d] = str.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    function formatMoney(n) {
+      return Number(n || 0).toLocaleString('tr-TR') + ' ₺';
+    }
+
+    function getComputedStatus(c) {
+      if (c.status === 'paid') return 'paid';
+      const today = toISODate(new Date());
+      if (c.dueDate < today) return 'overdue';
+      if (c.dueDate === today) return 'today';
+      return 'pending';
+    }
+
+    function statusBadge(st) {
+      const map = {
+        paid: { text: 'Ödendi', cls: 'bg-micoGreen text-emerald-900' },
+        today: { text: 'Bugün', cls: 'bg-micoBlue text-blue-900' },
+        pending: { text: 'Bekliyor', cls: 'bg-micoPeach text-orange-900' },
+        overdue: { text: 'Gecikti', cls: 'bg-micoPink text-rose-900' }
+      };
+      const s = map[st] || map.pending;
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${s.cls}">${s.text}</span>`;
+    }
+
+    function cleanPhone(p) {
+      const digits = (p || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('90') && digits.length === 12) return digits;
+      if (digits.startsWith('0') && digits.length === 11) return '9' + digits;
+      if (digits.length === 10) return '90' + digits;
+      return digits;
+    }
+
+    function sendWhatsApp(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      const phone = cleanPhone(c.phone);
+      if (!phone) {
+        openEditModal(id);
+        return;
+      }
+      const msg = waTemplate
+        .replaceAll('{Veli Adı}', c.parentName)
+        .replaceAll('{Çocuk Adı}', c.childName)
+        .replaceAll('{Tutar}', formatMoney(c.amount))
+        .replaceAll('{Tarih}', formatDateTR(c.dueDate));
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function markPaidAndAdvance(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      if (c.status === 'paid') {
+        c.status = 'pending';
+      } else {
+        c.status = 'paid';
+        const d = new Date(c.dueDate + 'T12:00:00');
+        d.setMonth(d.getMonth() + 1);
+        c.dueDate = toISODate(d);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['dashboard', 'customers', 'calendar', 'membership'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        if (nav) {
+          nav.className = t === tab
+            ? 'w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-bold bg-micoIndigo text-white transition'
+            : 'w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-bold text-indigo-900/70 hover:bg-orange-50 transition';
+        }
+        const mnav = document.getElementById(`mnav-${t}`);
+        if (mnav) {
+          mnav.className = t === tab
+            ? 'flex flex-col items-center text-[11px] font-bold px-3 py-1 rounded-xl bg-micoPeach/70 text-micoIndigo'
+            : 'flex flex-col items-center text-[11px] font-bold px-3 py-1 rounded-xl text-indigo-900/60';
+        }
+      });
+      renderAll();
+    }
+
+    function setGroupFilter(g) { groupFilter = g; renderAll(); }
+    function setStatusFilter(s) { statusFilter = s; renderAll(); }
+
+    function renderKPIs() {
+      const total = customers.reduce((sum, c) => sum + Number(c.amount || 0), 0);
+      const paid = customers.filter(c => c.status === 'paid').reduce((sum, c) => sum + Number(c.amount || 0), 0);
+      const pendingCount = customers.filter(c => getComputedStatus(c) !== 'paid').length;
+      const missingPhone = customers.filter(c => !cleanPhone(c.phone)).length;
+
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="bg-white rounded-3xl p-4 border border-orange-100">
+          <div class="text-xs font-bold text-indigo-900/60">Toplam Paket Hacmi</div>
+          <div class="font-display font-black text-xl md:text-2xl text-micoIndigo mt-1">${formatMoney(total)}</div>
+        </div>
+        <div class="bg-micoGreen/60 rounded-3xl p-4 border border-emerald-100">
+          <div class="text-xs font-bold text-emerald-900/70">Tahsil Edilen</div>
+          <div class="font-display font-black text-xl md:text-2xl text-emerald-900 mt-1">${formatMoney(paid)}</div>
+        </div>
+        <div class="bg-micoPeach/70 rounded-3xl p-4 border border-orange-200">
+          <div class="text-xs font-bold text-orange-900/70">Bekleyen / Geciken</div>
+          <div class="font-display font-black text-xl md:text-2xl text-orange-900 mt-1">${pendingCount} kişi</div>
+        </div>
+        <div class="bg-micoYellow/70 rounded-3xl p-4 border border-yellow-200">
+          <div class="text-xs font-bold text-yellow-900/70">Eksik Telefon</div>
+          <div class="font-display font-black text-xl md:text-2xl text-yellow-900 mt-1">${missingPhone} kişi</div>
+        </div>
+      `;
+    }
+
+    function renderCard(c) {
+      const st = getComputedStatus(c);
+      const hasPhone = !!cleanPhone(c.phone);
+      return `
+        <div class="bg-white rounded-3xl p-4 border border-orange-100 shadow-sm flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-display font-black text-lg text-micoIndigo leading-tight">${c.childName}</div>
+              <div class="text-xs text-indigo-900/70">Veli: ${c.parentName}</div>
+              <div class="text-[11px] text-indigo-900/50 mt-0.5">${c.group} • ${c.schedule || ''}</div>
+            </div>
+            ${statusBadge(st)}
+          </div>
+          <div class="flex items-center justify-between text-sm bg-orange-50/50 px-3 py-2 rounded-2xl">
+            <span class="font-display font-black text-micoIndigo">${formatMoney(c.amount)}</span>
+            <span class="text-xs font-semibold text-indigo-900/70">Vade: ${formatDateTR(c.dueDate)}</span>
+          </div>
+          ${c.notes ? `<div class="text-[11px] bg-micoYellow/50 text-indigo-900 px-3 py-1.5 rounded-xl">📝 ${c.notes}</div>` : ''}
+          ${!hasPhone ? `<div class="text-[11px] text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl flex items-center justify-between"><span>⚠️ Telefon eksik — WhatsApp için ekle</span><button onclick="openEditModal('${c.id}')" class="font-bold underline">Tel Ekle</button></div>` : ''}
+          <div class="flex items-center gap-2 pt-1">
+            <button onclick="sendWhatsApp('${c.id}')" class="flex-1 py-2 rounded-xl text-xs font-bold ${hasPhone ? 'bg-emerald-600 text-white' : 'bg-orange-100 text-micoIndigo'}">
+              ${hasPhone ? '💬 Hatırlat' : '📱 Tel Ekle'}
+            </button>
+            <button onclick="markPaidAndAdvance('${c.id}')" class="flex-1 py-2 rounded-xl text-xs font-bold ${c.status === 'paid' ? 'bg-orange-100 text-micoIndigo' : 'bg-micoIndigo text-white'}">
+              ${c.status === 'paid' ? '↩ Geri Al' : '✓ Ödendi'}
+            </button>
+            <button onclick="openEditModal('${c.id}')" class="px-3 py-2 rounded-xl text-xs font-bold bg-gray-100 text-indigo-900">Düzenle</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+      document.querySelectorAll('.group-btn').forEach(btn => {
+        const g = btn.dataset.group;
+        if (g === 'all') btn.textContent = `Tümü (${customers.length})`;
+        btn.className = g === groupFilter
+          ? 'group-btn px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-micoIndigo text-white transition'
+          : 'group-btn px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-white border border-orange-200 text-micoIndigo transition';
+      });
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        const s = btn.dataset.status;
+        btn.className = s === statusFilter
+          ? 'status-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-micoIndigo text-white transition'
+          : 'status-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white border border-orange-100 text-indigo-900/70 transition';
+      });
+
+      const filtered = customers.filter(c => {
+        if (groupFilter !== 'all' && c.group !== groupFilter) return false;
+        if (statusFilter !== 'all' && getComputedStatus(c) !== statusFilter) return false;
+        if (q && !`${c.childName} ${c.parentName} ${c.phone}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('customer-count').textContent = filtered.length;
+      document.getElementById('customer-list').innerHTML = filtered.length
+        ? filtered.map(renderCard).join('')
+        : '<div class="col-span-full text-center py-10 text-sm text-indigo-900/50">Bu filtreye uygun kayıt bulunamadı.</div>';
+    }
+
+    function renderUrgent() {
+      const urgent = customers.filter(c => getComputedStatus(c) !== 'paid').sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 5);
+      document.getElementById('urgent-list').innerHTML = urgent.length
+        ? urgent.map(c => `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-orange-50/60">
+              <div>
+                <div class="font-bold text-sm text-micoIndigo">${c.childName} <span class="font-normal text-xs text-indigo-900/60">(${c.parentName})</span></div>
+                <div class="text-xs text-indigo-900/70">${formatDateTR(c.dueDate)} • ${formatMoney(c.amount)}</div>
+              </div>
+              <button onclick="sendWhatsApp('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-micoIndigo text-white shrink-0">
+                ${cleanPhone(c.phone) ? '💬 Hatırlat' : 'Tel Ekle'}
+              </button>
+            </div>
+          `).join('')
+        : '<div class="text-sm text-emerald-700 font-semibold">Harika! Bekleyen ödeme yok.</div>';
+    }
+
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+      document.getElementById('calendar-month-label').textContent = `${months[calMonth]} ${calYear}`;
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startWeekday = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < startWeekday; i++) html += '<div></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const items = customers.filter(c => c.dueDate === ds);
+        const isSel = ds === selectedDateStr;
+        const dots = items.map(c => {
+          const st = getComputedStatus(c);
+          const col = st === 'paid' ? 'bg-emerald-500' : st === 'overdue' ? 'bg-rose-500' : st === 'today' ? 'bg-blue-500' : 'bg-orange-400';
+          return `<span class="w-1.5 h-1.5 rounded-full ${col}"></span>`;
+        }).join('');
+        html += `
+          <button onclick="selectedDateStr='${ds}'; renderCalendar();" class="h-12 md:h-14 rounded-2xl flex flex-col items-center justify-center gap-1 border text-xs font-bold transition ${isSel ? 'bg-micoIndigo text-white border-micoIndigo' : 'bg-orange-50/40 border-orange-100 text-micoIndigo'}">
+            <span>${d}</span>
+            <div class="flex gap-0.5 flex-wrap justify-center max-w-[36px]">${dots}</div>
+          </button>
+        `;
+      }
+      document.getElementById('calendar-grid').innerHTML = html;
+      document.getElementById('selected-day-title').textContent = `${formatDateTR(selectedDateStr)} Ödemeleri`;
+      const dayItems = customers.filter(c => c.dueDate === selectedDateStr);
+      document.getElementById('selected-day-list').innerHTML = dayItems.length
+        ? dayItems.map(c => `
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-orange-50/50">
+              <div>
+                <div class="font-bold text-micoIndigo">${c.childName} (${c.parentName})</div>
+                <div class="text-xs text-indigo-900/60">${formatMoney(c.amount)} • ${c.group}</div>
+              </div>
+              ${statusBadge(getComputedStatus(c))}
+            </div>
+          `).join('')
+        : '<div class="text-indigo-900/50 text-xs">Bu tarihte kayıtlı ödeme yok.</div>';
+    }
+
+    function openAddModal() {
+      document.getElementById('modal-title').textContent = 'Yeni Kayıt Ekle';
+      document.getElementById('edit-id').value = '';
+      document.getElementById('f-child').value = '';
+      document.getElementById('f-parent').value = '';
+      document.getElementById('f-phone').value = '';
+      document.getElementById('f-amount').value = '19100';
+      document.getElementById('f-due').value = toISODate(new Date());
+      document.getElementById('f-group').value = 'G.A.G. 3 Gün';
+      document.getElementById('f-method').value = 'Belirtilmedi';
+      document.getElementById('f-schedule').value = 'Pzt-Çrş-Cum (09:00-12:00)';
+      document.getElementById('f-status').value = 'pending';
+      document.getElementById('f-notes').value = '';
+      document.getElementById('delete-btn').classList.add('hidden');
+      document.getElementById('customer-modal').classList.remove('hidden');
+    }
+
+    function openEditModal(id) {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('modal-title').textContent = 'Kaydı Düzenle';
+      document.getElementById('edit-id').value = c.id;
+      document.getElementById('f-child').value = c.childName;
+      document.getElementById('f-parent').value = c.parentName;
+      document.getElementById('f-phone').value = c.phone || '';
+      document.getElementById('f-amount').value = c.amount;
+      document.getElementById('f-due').value = c.dueDate;
+      document.getElementById('f-group').value = c.group || 'G.A.G. 3 Gün';
+      document.getElementById('f-method').value = c.paymentMethod || 'Belirtilmedi';
+      document.getElementById('f-schedule').value = c.schedule || '';
+      document.getElementById('f-status').value = c.status;
+      document.getElementById('f-notes').value = c.notes || '';
+      document.getElementById('delete-btn').classList.remove('hidden');
+      document.getElementById('customer-modal').classList.remove('hidden');
+    }
+
+    function saveCustomer() {
+      const id = document.getElementById('edit-id').value;
+      const payload = {
+        id: id || 'c_' + Date.now(),
+        childName: document.getElementById('f-child').value.trim(),
+        parentName: document.getElementById('f-parent').value.trim(),
+        phone: document.getElementById('f-phone').value.trim(),
+        amount: Number(document.getElementById('f-amount').value || 0),
+        dueDate: document.getElementById('f-due').value,
+        group: document.getElementById('f-group').value,
+        paymentMethod: document.getElementById('f-method').value,
+        schedule: document.getElementById('f-schedule').value.trim(),
+        status: document.getElementById('f-status').value,
+        notes: document.getElementById('f-notes').value.trim(),
+      };
+      if (!payload.childName || !payload.parentName || !payload.dueDate) {
+        alert('Lütfen Çocuk Adı, Veli Adı ve Vade Tarihi alanlarını doldurun.');
+        return;
+      }
+      if (id) {
+        const idx = customers.findIndex(x => x.id === id);
+        if (idx > -1) customers[idx] = payload;
+      } else {
+        customers.unshift(payload);
+      }
+      saveState();
+      closeModal('customer-modal');
+      renderAll();
+    }
+
+    function deleteCustomer() {
+      const id = document.getElementById('edit-id').value;
+      if (!id) return;
+      customers = customers.filter(x => x.id !== id);
+      saveState();
+      closeModal('customer-modal');
+      renderAll();
+    }
+
+    function openTemplateModal() {
+      document.getElementById('wa-template-input').value = waTemplate;
+      updateTemplatePreview();
+      document.getElementById('template-modal').classList.remove('hidden');
+    }
+
+    function updateTemplatePreview() {
+      const val = document.getElementById('wa-template-input').value;
+      document.getElementById('wa-template-preview').textContent = val
+        .replaceAll('{Veli Adı}', 'Derya - Zeki')
+        .replaceAll('{Çocuk Adı}', 'Ela Köymen')
+        .replaceAll('{Tutar}', '19.100 ₺')
+        .replaceAll('{Tarih}', '29.12.2026');
+    }
+
+    function saveTemplate() {
+      waTemplate = document.getElementById('wa-template-input').value.trim() || DEFAULT_TEMPLATE;
+      localStorage.setItem(TEMPLATE_KEY, waTemplate);
+      closeModal('template-modal');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderUrgent();
+      renderCustomers();
+      renderCalendar();
+    }
+
+    switchTab('dashboard');
+  </script>
+</body>
+</html>
